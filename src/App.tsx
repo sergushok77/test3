@@ -86,7 +86,7 @@ export default function App() {
         <BackgroundScene />
 
         {/* ---------- шапка ---------- */}
-        <header className="relative z-10 flex items-center gap-5 px-4 lg:px-7 h-[62px] border-b border-[var(--line)] bg-[rgba(11,22,24,0.72)] backdrop-blur-sm shrink-0">
+        <header className="relative z-10 flex items-center gap-5 px-4 lg:px-7 h-[62px] border-b border-[var(--line)] bg-[rgba(255,255,255,0.78)] backdrop-blur-sm shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-[10px] border border-[var(--line2)] bg-[var(--panel)] flex items-center justify-center shrink-0">
               <IconMark size={20} />
@@ -130,7 +130,7 @@ export default function App() {
 
         {/* ---------- сцена ---------- */}
         <div className="relative z-10 flex flex-1 min-h-0">
-          <aside className="hidden lg:flex flex-col gap-1 w-[240px] xl:w-[262px] px-3 py-4 border-r border-[var(--line)] bg-[rgba(11,22,24,0.45)] shrink-0 overflow-y-auto">
+          <aside className="hidden lg:flex flex-col gap-1 w-[240px] xl:w-[262px] px-3 py-4 border-r border-[var(--line)] bg-[rgba(248,251,250,0.6)] shrink-0 overflow-y-auto">
             <div className="kicker px-3 pb-2">Разделы отчёта</div>
             {SLIDES_META.map((s, i) => (
               <button key={s.short} className={`nav-item ${i === idx ? "active" : ""}`} onClick={() => goTo(i)}>
@@ -159,7 +159,7 @@ export default function App() {
         </div>
 
         {/* ---------- низ ---------- */}
-        <footer className="relative z-10 flex items-center justify-between gap-4 px-4 lg:px-7 h-[58px] border-t border-[var(--line)] bg-[rgba(11,22,24,0.72)] backdrop-blur-sm shrink-0">
+        <footer className="relative z-10 flex items-center justify-between gap-4 px-4 lg:px-7 h-[58px] border-t border-[var(--line)] bg-[rgba(255,255,255,0.78)] backdrop-blur-sm shrink-0">
           <button className="btn" onClick={() => goTo(idx - 1)} disabled={idx === 0} style={idx === 0 ? { opacity: 0.35, pointerEvents: "none" } : undefined}>
             <IconChevronL size={15} /> <span className="hidden md:inline">Назад</span>
           </button>

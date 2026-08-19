@@ -106,7 +106,7 @@ export function WeekBars({ labels, plan, fact, height = 240 }: {
                   }}
                 />
                 <div
-                  className="w-[26%] max-w-[22px] rounded-t-[4px] bg-[linear-gradient(180deg,var(--amber2),#e08e12)] relative"
+                  className="w-[26%] max-w-[22px] rounded-t-[4px] bg-[linear-gradient(180deg,#ffb640,#e08e12)] relative"
                   style={{
                     height: mounted ? `${(fact[i] / max) * 100}%` : "0%",
                     transition: `height 0.9s cubic-bezier(0.22,1,0.36,1) ${i * 65 + 90}ms`,
@@ -166,7 +166,7 @@ export function SegmentBars({ segments }: { segments: Segment[] }) {
             <div className="flex flex-col gap-[5px] min-w-0">
               <div className="relative h-[11px] rounded-[3px] bg-[rgba(30,58,64,0.5)] overflow-hidden">
                 <div
-                  className="absolute inset-y-0 left-0 rounded-[3px] bg-[linear-gradient(90deg,#e08e12,var(--amber2))]"
+                  className="absolute inset-y-0 left-0 rounded-[3px] bg-[linear-gradient(90deg,#e08e12,#ffb640)]"
                   style={{
                     width: mounted ? `${(s.fact / max) * 100}%` : "0%",
                     transition: `width 1s cubic-bezier(0.22,1,0.36,1) ${i * 70}ms`,

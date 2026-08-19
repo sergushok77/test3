@@ -50,7 +50,7 @@ export function EditorDrawer({ open, onClose, data, setData }: {
         onClick={onClose}
       />
       <aside
-        className={`fixed top-0 right-0 bottom-0 z-50 w-full max-w-[460px] bg-[var(--bg2)] border-l border-[var(--line2)] shadow-[-30px_0_60px_rgba(0,0,0,0.5)] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 bottom-0 z-50 w-full max-w-[460px] bg-[var(--bg2)] border-l border-[var(--line2)] shadow-[-30px_0_60px_rgba(23,40,44,0.22)] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}
         role="dialog" aria-label="Редактор данных"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line)]">
