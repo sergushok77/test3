@@ -33,14 +33,14 @@ export const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 export const WEEKDAYS_FULL = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 
 export const SEGMENT_NAMES: Record<string, string> = {
-  ВК: "Весовые комплексы",
-  ВП: "Весовые платформы",
-  РД: "Растариватели-дозаторы",
-  ПОТОК: "Линии «Поток»",
+  ВК: "Крановые весы",
+  ВП: "Платформенные весы",
+  РД: "Вагонные весы",
+  ПОТОК: "Бункерные весы",
   Терминалы: "Весовые терминалы",
-  Датчики: "Датчики и тензометрия",
-  Дозаторы: "Дозирующие системы",
-  ВА: "Весы автомобильные",
+  Датчики: "Тензодатчики",
+  Дозаторы: "Весовые дозаторы",
+  ВА: "Автомобильные весы",
 };
 
 export const DEFAULT_DATA: DashboardData = {
@@ -110,7 +110,11 @@ export function loadData(): DashboardData {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DashboardData;
-      if (parsed && parsed.period && parsed.month && parsed.month.segments?.length === 8) return parsed;
+      if (parsed && parsed.period && parsed.month && parsed.month.segments?.length === 8) {
+        // названия сегментов всегда берём из канонического справочника
+        parsed.month.segments = parsed.month.segments.map((s) => ({ ...s, name: SEGMENT_NAMES[s.code] ?? s.name }));
+        return parsed;
+      }
     }
   } catch {
     /* ignore */

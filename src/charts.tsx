@@ -15,8 +15,8 @@ export function DeltaPill({ value, goodWhenDown = false, className = "" }: {
       ? "text-[var(--teal)] border-[rgba(58,214,182,0.35)] bg-[rgba(58,214,182,0.08)]"
       : "text-[var(--coral)] border-[rgba(255,109,85,0.35)] bg-[rgba(255,109,85,0.08)]";
   return (
-    <span className={`inline-flex items-center gap-1 border rounded-md px-1.5 py-0.5 font-mono text-[11.5px] leading-none whitespace-nowrap ${tone} ${className}`}>
-      {!flat && (value > 0 ? <IconArrowUp size={10} /> : <IconArrowDown size={10} />)}
+    <span className={`inline-flex items-center gap-1 border rounded-md px-2 py-1 font-mono text-[13px] font-medium leading-none whitespace-nowrap ${tone} ${className}`}>
+      {!flat && (value > 0 ? <IconArrowUp size={11} /> : <IconArrowDown size={11} />)}
       {value > 0 ? "+" : ""}{fmt1(value).replace(",0", "")}%
     </span>
   );
@@ -35,7 +35,7 @@ export function Legend({ items }: { items: { color: string; label: string; dashe
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
       {items.map((it) => (
-        <span key={it.label} className="flex items-center gap-2 font-mono text-[11px] text-[var(--muted)] uppercase tracking-wider">
+        <span key={it.label} className="flex items-center gap-2 font-mono text-[12.5px] text-[var(--muted)] uppercase tracking-wider">
           <span
             className="inline-block w-4 h-[3px] rounded-full"
             style={it.dashed
@@ -50,7 +50,7 @@ export function Legend({ items }: { items: { color: string; label: string; dashe
 }
 
 /* ---------- кольцо выполнения плана ---------- */
-export function Ring({ pct, size = 176, caption = "выполнение плана" }: { pct: number; size?: number; caption?: string }) {
+export function Ring({ pct, size = 200, caption = "выполнение плана" }: { pct: number; size?: number; caption?: string }) {
   const mounted = useMounted(120);
   const r = size / 2 - 12;
   const C = 2 * Math.PI * r;
@@ -70,8 +70,8 @@ export function Ring({ pct, size = 176, caption = "выполнение план
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display font-bold text-3xl leading-none" style={{ color }}>{shown.toFixed(1).replace(".", ",")}%</span>
-        <span className="font-mono text-[10.5px] text-[var(--muted)] uppercase tracking-widest mt-2 text-center leading-tight">{caption}</span>
+        <span className="font-display font-bold text-[38px] leading-none" style={{ color }}>{shown.toFixed(1).replace(".", ",")}%</span>
+        <span className="font-mono text-[11.5px] text-[var(--muted)] uppercase tracking-widest mt-2.5 text-center leading-tight">{caption}</span>
       </div>
     </div>
   );
@@ -114,15 +114,15 @@ export function WeekBars({ labels, plan, fact, height = 240 }: {
                   }}
                 >
                   <span
-                    className={`absolute -top-6 left-1/2 -translate-x-1/2 font-mono text-[11px] text-[var(--amber2)] transition-opacity ${hover === i ? "opacity-100" : "opacity-0"}`}
+                    className={`absolute -top-7 left-1/2 -translate-x-1/2 font-mono text-[13.5px] font-semibold text-[var(--amber)] transition-opacity ${hover === i ? "opacity-100" : "opacity-0"}`}
                   >
                     {fact[i]}
                   </span>
                 </div>
               </div>
               <div className="pb-1 flex flex-col items-center leading-none">
-                <span className={`font-mono text-[12px] ${weekend ? "text-[var(--dim)]" : "text-[var(--muted)]"}`}>{lb}</span>
-                <span className={`font-mono text-[10px] mt-1 ${diff >= 0 ? "text-[var(--teal)]" : "text-[var(--coral)]"}`}>
+                <span className={`font-mono text-[14px] font-medium ${weekend ? "text-[var(--dim)]" : "text-[var(--ink)]"}`}>{lb}</span>
+                <span className={`font-mono text-[12px] mt-1.5 ${diff >= 0 ? "text-[var(--teal)]" : "text-[var(--coral)]"}`}>
                   {diff >= 0 ? "+" : ""}{diff}
                 </span>
               </div>
@@ -132,9 +132,9 @@ export function WeekBars({ labels, plan, fact, height = 240 }: {
       </div>
       {hover !== null && (
         <div className="tooltip-card" style={{ left: `${((hover + 0.5) / labels.length) * 100}%`, top: 6 }}>
-          <div className="text-[var(--ink)] mb-1">{["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"][hover]}</div>
-          <div className="text-[var(--steel)]">план&nbsp; <span className="text-[var(--ink)]">{plan[hover]}</span></div>
-          <div className="text-[var(--amber)]">факт <span className="text-[var(--ink)]">{fact[hover]}</span></div>
+          <div className="text-[#eef6f3] mb-1">{["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"][hover]}</div>
+          <div className="text-[#a9c3cf]">план&nbsp; <span className="text-[#eef6f3]">{plan[hover]}</span></div>
+          <div className="text-[#ffce6b]">факт <span className="text-[#eef6f3]">{fact[hover]}</span></div>
         </div>
       )}
     </div>
@@ -160,11 +160,11 @@ export function SegmentBars({ segments }: { segments: Segment[] }) {
             onMouseLeave={() => setHover(null)}
           >
             <div className="leading-tight min-w-0">
-              <div className="font-display font-semibold text-[13px] text-[var(--ink)] truncate">{s.code}</div>
-              <div className="text-[10.5px] text-[var(--dim)] truncate">{s.name}</div>
+              <div className="font-display font-semibold text-[15px] text-[var(--ink)] truncate">{s.code}</div>
+              <div className="text-[12px] text-[var(--muted)] truncate">{s.name}</div>
             </div>
-            <div className="flex flex-col gap-[5px] min-w-0">
-              <div className="relative h-[11px] rounded-[3px] bg-[rgba(30,58,64,0.5)] overflow-hidden">
+            <div className="flex flex-col gap-[6px] min-w-0">
+              <div className="relative h-[12px] rounded-[3px] bg-[rgba(12,34,38,0.12)] overflow-hidden">
                 <div
                   className="absolute inset-y-0 left-0 rounded-[3px] bg-[linear-gradient(90deg,#e08e12,#ffb640)]"
                   style={{
@@ -174,9 +174,9 @@ export function SegmentBars({ segments }: { segments: Segment[] }) {
                   }}
                 />
               </div>
-              <div className="relative h-[6px] rounded-[3px] bg-[rgba(30,58,64,0.35)] overflow-hidden">
+              <div className="relative h-[7px] rounded-[3px] bg-[rgba(12,34,38,0.07)] overflow-hidden">
                 <div
-                  className="absolute inset-y-0 left-0 rounded-[3px] bg-[#5c7f92] opacity-80"
+                  className="absolute inset-y-0 left-0 rounded-[3px] bg-[#43637a] opacity-85"
                   style={{
                     width: mounted ? `${(s.prevYear / max) * 100}%` : "0%",
                     transition: `width 1s cubic-bezier(0.22,1,0.36,1) ${i * 70 + 60}ms`,
@@ -185,8 +185,8 @@ export function SegmentBars({ segments }: { segments: Segment[] }) {
               </div>
             </div>
             <div className="flex items-center gap-2.5 justify-end">
-              <span className="font-mono text-[12px] text-[var(--muted)] whitespace-nowrap">
-                <span className="text-[var(--amber2)]">{fmt(s.fact)}</span> / {fmt(s.prevYear)}
+              <span className="font-mono text-[13.5px] text-[var(--muted)] whitespace-nowrap">
+                <span className="font-semibold text-[var(--amber)]">{fmt(s.fact)}</span> / {fmt(s.prevYear)}
               </span>
               <DeltaPill value={delta} />
             </div>
@@ -198,13 +198,16 @@ export function SegmentBars({ segments }: { segments: Segment[] }) {
 }
 
 /* ---------- линейный график: год к году + прогноз ---------- */
-export function LineChart({ labels, a, b, splitIndex, aLabel, bLabel, aColor = "var(--amber)", bColor = "var(--steel)", fmtVal, fmtTick, forecast = true }: {
+export function LineChart({ labels, a, b, splitIndex, aLabel, bLabel, aColor = "var(--amber)", bColor = "var(--steel)", fmtVal, fmtTick, fmtPoint, forecast = true, showValues = false }: {
   labels: string[]; a: number[]; b: number[]; splitIndex: number;
   aLabel: string; bLabel: string;
   aColor?: string; bColor?: string;
   fmtVal: (v: number) => string; fmtTick: (v: number) => string;
+  fmtPoint?: (v: number) => string;
   forecast?: boolean;
+  showValues?: boolean;
 }) {
+  const fPt = fmtPoint ?? fmtVal;
   const mounted = useMounted(150);
   const [hover, setHover] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -257,16 +260,16 @@ export function LineChart({ labels, a, b, splitIndex, aLabel, bLabel, aColor = "
         {gridVals.map((v, i) => (
           <g key={i}>
             <line x1={padL} x2={W - padR} y1={model.y(v)} y2={model.y(v)} stroke="var(--line)" strokeWidth="1" strokeDasharray="3 5" opacity="0.7" />
-            <text x={padL - 8} y={model.y(v) + 3.5} textAnchor="end" fontSize="10.5" fill="var(--dim)" fontFamily="var(--font-mono)">
+            <text x={padL - 8} y={model.y(v) + 3.5} textAnchor="end" fontSize="11.5" fill="var(--dim)" fontFamily="var(--font-mono)">
               {fmtTick(v)}
             </text>
           </g>
         ))}
         <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="var(--line2)" strokeWidth="1" />
         {labels.map((lb, i) => (
-          <text key={lb} x={model.x(i)} y={H - 9} textAnchor="middle" fontSize="10.5"
-            fill={i === splitIndex ? "var(--amber2)" : "var(--dim)"}
-            fontFamily="var(--font-mono)" fontWeight={i === splitIndex ? 600 : 400}>
+          <text key={lb} x={model.x(i)} y={H - 8} textAnchor="middle" fontSize="11.5"
+            fill={i === splitIndex ? "var(--amber)" : "var(--dim)"}
+            fontFamily="var(--font-mono)" fontWeight={i === splitIndex ? 700 : 500}>
             {lb}
           </text>
         ))}
@@ -293,6 +296,29 @@ export function LineChart({ labels, a, b, splitIndex, aLabel, bLabel, aColor = "
           />
         )}
 
+        {/* подписи значений */}
+        {showValues && a.slice(0, splitIndex + 1).map((v, i) => (
+          <text key={`va${i}`} x={model.x(i)} y={model.y(v) - 10} textAnchor="middle" fontSize="11" fontWeight={600}
+            fill="var(--amber2)" fontFamily="var(--font-mono)"
+            style={{ opacity: mounted ? 1 : 0, transition: `opacity 0.5s ease ${0.25 + i * 0.07}s` }}>
+            {fPt(v)}
+          </text>
+        ))}
+        {showValues && b.map((v, i) => (
+          <text key={`vb${i}`} x={model.x(i)} y={model.y(v) + 16} textAnchor="middle" fontSize="10"
+            fill="var(--steel)" fontFamily="var(--font-mono)"
+            style={{ opacity: mounted ? 0.85 : 0, transition: `opacity 0.5s ease ${0.4 + i * 0.05}s` }}>
+            {fPt(v)}
+          </text>
+        ))}
+        {showValues && forecast && model.proj.length > 1 && (
+          <text x={model.x(labels.length - 1)} y={model.y(model.avg) - 10} textAnchor="middle" fontSize="11" fontStyle="italic"
+            fill="var(--amber)" fontFamily="var(--font-mono)"
+            style={{ opacity: mounted ? 0.9 : 0, transition: "opacity 0.6s ease 1.2s" }}>
+            ≈ {fPt(model.avg)}
+          </text>
+        )}
+
         {/* маркер отчётного месяца */}
         <line x1={model.x(splitIndex)} x2={model.x(splitIndex)} y1={padT - 4} y2={H - padB} stroke="var(--amber)" strokeWidth="1" opacity="0.28" />
         <circle cx={model.x(splitIndex)} cy={model.y(a[splitIndex])} r="4.5" fill="var(--bg)" stroke={aColor} strokeWidth="2.4" />
@@ -309,11 +335,11 @@ export function LineChart({ labels, a, b, splitIndex, aLabel, bLabel, aColor = "
 
       {hover !== null && (
         <div className="tooltip-card" style={{ left: `${(model.x(hover) / W) * 100}%`, top: `${(Math.min(model.y(hoverA), model.y(hoverB)) / H) * 100}%` }}>
-          <div className="text-[var(--ink)] mb-1">{labels[hover]}{hoverIsForecast && forecast ? " · прогноз" : ""}</div>
-          <div style={{ color: aColor }}>{aLabel}&nbsp; <span className="text-[var(--ink)]">{fmtVal(hoverA)}</span></div>
-          <div style={{ color: bColor }}>{bLabel}&nbsp; <span className="text-[var(--ink)]">{fmtVal(hoverB)}</span></div>
+          <div className="text-[#eef6f3] mb-1">{labels[hover]}{hoverIsForecast && forecast ? " · прогноз" : ""}</div>
+          <div className="text-[#ffce6b]">{aLabel}&nbsp; <span className="text-[#eef6f3]">{fmtVal(hoverA)}</span></div>
+          <div className="text-[#a9c3cf]">{bLabel}&nbsp; <span className="text-[#eef6f3]">{fmtVal(hoverB)}</span></div>
           {hoverB > 0 && (
-            <div className={hoverA >= hoverB ? "text-[var(--teal)]" : "text-[var(--coral)]"}>
+            <div className={hoverA >= hoverB ? "text-[#3ad6b6]" : "text-[#ff7a63]"}>
               {hoverA >= hoverB ? "+" : ""}{(((hoverA - hoverB) / hoverB) * 100).toFixed(1).replace(".", ",")}%
             </div>
           )}
@@ -332,11 +358,11 @@ export function ComparePair({ cur, prev, curLabel, prevLabel, format = fmt, curC
     <div className="flex items-end gap-6 flex-wrap">
       <div>
         <div className="kicker mb-2">{curLabel}</div>
-        <Ticker value={cur} format={format} className="font-display font-bold text-[42px] leading-none" />
+        <Ticker value={cur} format={format} className="font-display font-bold text-[54px] leading-none" />
       </div>
-      <div className="pb-1">
+      <div className="pb-1.5">
         <div className="kicker mb-2">{prevLabel}</div>
-        <div className="font-display font-semibold text-[22px] leading-none text-[var(--steel)]">{format(prev)}</div>
+        <div className="font-display font-semibold text-[28px] leading-none text-[var(--steel)]">{format(prev)}</div>
       </div>
     </div>
   );
