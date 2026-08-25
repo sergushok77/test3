@@ -32,6 +32,47 @@ export const MONTHS_SHORT = ["Янв", "Фев", "Мар", "Апр", "Май", "
 export const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 export const WEEKDAYS_FULL = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 
+/* ---------- календарь рабочих дней месяца ---------- */
+export interface WorkdayPoint {
+  label: string; // «Пн 04.08»
+  full: string; // «Понедельник, 04.08»
+  wd: number; // 0 = Пн … 4 = Пт
+  day: number;
+}
+
+export function workdaysOf(monthIndex: number, year: number): WorkdayPoint[] {
+  const last = new Date(year, monthIndex + 1, 0).getDate();
+  const out: WorkdayPoint[] = [];
+  for (let d = 1; d <= last; d++) {
+    const g = new Date(year, monthIndex, d).getDay(); // 0 = Вс
+    if (g === 0 || g === 6) continue;
+    const dd = String(d).padStart(2, "0");
+    const mm = String(monthIndex + 1).padStart(2, "0");
+    out.push({
+      label: `${WEEKDAYS[g - 1]} ${dd}.${mm}`,
+      full: `${WEEKDAYS_FULL[g - 1]}, ${dd}.${mm}`,
+      wd: g - 1,
+      day: d,
+    });
+  }
+  return out;
+}
+
+/* детерминированный «дневной шум» вокруг среднего по дню недели (0.85…1.15) */
+function dayFactor(day: number, monthIndex: number, year: number, salt: number): number {
+  let h = (day * 374761393 + (monthIndex + 1) * 668265263 + year * 1274126177 + salt * 974634211) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  return 0.85 + (h / 4294967295) * 0.3;
+}
+
+/* дневной ряд по всем рабочим дням месяца на основе среднего по дню недели */
+export function dailySeries(monthIndex: number, year: number, weekAvg: number[], salt: number): number[] {
+  return workdaysOf(monthIndex, year).map((p) =>
+    Math.max(0, Math.round((weekAvg[p.wd] ?? 0) * dayFactor(p.day, monthIndex, year, salt)))
+  );
+}
+
 export const SEGMENT_NAMES: Record<string, string> = {
   ВК: "Крановые весы",
   ВП: "Платформенные весы",
