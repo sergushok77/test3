@@ -103,7 +103,7 @@ export function analyze(d: DashboardData): Analysis {
   insights.push(
     leadDelta <= 0
       ? { tone: "good", text: `Лид подешевел на ${Math.abs(leadDelta).toFixed(1)}% г/г — экономия ≈ ${(leadEconomy / 1000).toFixed(0)} тыс. ₽ на каждые 100 лидов.` }
-      : { tone: "bad", text: `Лид подорожал на ${leadDelta.toFixed(1)}% г/г — необходим аудит ставок и креативов.` }
+      : { tone: "bad", text: `Лид подорожал на ${leadDelta.toFixed(1)}% г/г — необходимо продолжить оптимизацию кампаний.` }
   );
   insights.push(
     spendDelta <= 0

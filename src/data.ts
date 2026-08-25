@@ -131,6 +131,17 @@ export function deltaPct(cur: number, base: number): number {
 }
 export const fmtDelta = (v: number) => `${v > 0 ? "+" : ""}${nf1.format(v).replace(",0", "")}%`;
 
+/* ---------- дневной ряд по всем рабочим дням отчётного месяца ---------- */
+export function monthWorkdays(d: DashboardData): { label: string; sub: string; full: string; plan: number; fact: number }[] {
+  const pts = workdaysOf(d.period.monthIndex, d.period.year);
+  const planSeries = dailySeries(d.period.monthIndex, d.period.year, d.month.weekPlan, 11);
+  const factSeries = dailySeries(d.period.monthIndex, d.period.year, d.month.weekFact, 29);
+  return pts.map((p, i) => {
+    const [wd, sub] = p.label.split(" ");
+    return { label: wd, sub, full: p.full, plan: planSeries[i], fact: factSeries[i] };
+  });
+}
+
 export function monthLabel(d: DashboardData): string {
   return `${MONTHS[d.period.monthIndex]} ${d.period.year}`;
 }

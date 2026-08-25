@@ -77,40 +77,45 @@ export function Ring({ pct, size = 200, caption = "выполнение план
   );
 }
 
-/* ---------- вертикальные парные бары: план/факт по дням недели ---------- */
-export function WeekBars({ labels, plan, fact, height = 240 }: {
-  labels: string[]; plan: number[]; fact: number[]; height?: number;
+/* ---------- вертикальные парные бары: план/факт (дни недели или дни месяца) ---------- */
+export function WeekBars({ labels, subLabels, fullLabels, plan, fact, height = 240 }: {
+  labels: string[]; subLabels?: string[]; fullLabels?: string[];
+  plan: number[]; fact: number[]; height?: number;
 }) {
   const mounted = useMounted();
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(...plan, ...fact) * 1.12;
+  const many = labels.length > 7;
+  const WD_FULL = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 
   return (
     <div className="relative">
-      <div className="flex items-end gap-2" style={{ height }} onMouseLeave={() => setHover(null)}>
+      <div className={`flex items-end ${many ? "gap-[3px]" : "gap-2"}`} style={{ height }} onMouseLeave={() => setHover(null)}>
         {labels.map((lb, i) => {
-          const weekend = i >= 5;
+          const weekend = !many && i >= 5;
           const diff = fact[i] - plan[i];
           return (
             <div
-              key={lb}
-              className={`flex-1 h-full flex flex-col justify-end items-center gap-2 rounded-lg cursor-crosshair transition-colors ${weekend ? "bg-[rgba(100,136,154,0.05)]" : ""} ${hover === i ? "bg-[rgba(255,176,32,0.06)]" : ""}`}
+              key={`${lb}-${i}`}
+              className={`flex-1 h-full flex flex-col justify-end items-center gap-1.5 rounded-md cursor-crosshair transition-colors ${weekend ? "bg-[rgba(67,99,122,0.06)]" : ""} ${hover === i ? "bg-[rgba(194,106,0,0.08)]" : ""}`}
               onMouseEnter={() => setHover(i)}
             >
-              <div className="w-full flex-1 flex items-end justify-center gap-[7px] px-1">
+              <div className={`w-full flex-1 flex items-end justify-center ${many ? "gap-[4px] px-[2px]" : "gap-[7px] px-1"}`}>
                 <div
-                  className="w-[26%] max-w-[22px] rounded-t-[4px] bg-[linear-gradient(180deg,#7ba2b4,#4c6b7c)]"
+                  className="rounded-t-[3px] bg-[linear-gradient(180deg,#7ba2b4,#43637a)]"
                   style={{
+                    width: many ? "36%" : "26%", maxWidth: many ? 12 : 22,
                     height: mounted ? `${(plan[i] / max) * 100}%` : "0%",
-                    transition: `height 0.9s cubic-bezier(0.22,1,0.36,1) ${i * 65}ms`,
+                    transition: `height 0.9s cubic-bezier(0.22,1,0.36,1) ${many ? i * 28 : i * 65}ms`,
                   }}
                 />
                 <div
-                  className="w-[26%] max-w-[22px] rounded-t-[4px] bg-[linear-gradient(180deg,#ffb640,#e08e12)] relative"
+                  className="rounded-t-[3px] bg-[linear-gradient(180deg,#ffb640,#e08e12)] relative"
                   style={{
+                    width: many ? "36%" : "26%", maxWidth: many ? 12 : 22,
                     height: mounted ? `${(fact[i] / max) * 100}%` : "0%",
-                    transition: `height 0.9s cubic-bezier(0.22,1,0.36,1) ${i * 65 + 90}ms`,
-                    boxShadow: hover === i ? "0 0 16px rgba(255,176,32,0.45)" : undefined,
+                    transition: `height 0.9s cubic-bezier(0.22,1,0.36,1) ${many ? i * 28 + 50 : i * 65 + 90}ms`,
+                    boxShadow: hover === i ? "0 0 14px rgba(194,106,0,0.45)" : undefined,
                   }}
                 >
                   <span
@@ -120,11 +125,14 @@ export function WeekBars({ labels, plan, fact, height = 240 }: {
                   </span>
                 </div>
               </div>
-              <div className="pb-1 flex flex-col items-center leading-none">
-                <span className={`font-mono text-[14px] font-medium ${weekend ? "text-[var(--dim)]" : "text-[var(--ink)]"}`}>{lb}</span>
-                <span className={`font-mono text-[12px] mt-1.5 ${diff >= 0 ? "text-[var(--teal)]" : "text-[var(--coral)]"}`}>
-                  {diff >= 0 ? "+" : ""}{diff}
-                </span>
+              <div className="pb-0.5 flex flex-col items-center leading-none">
+                <span className={`font-mono ${many ? "text-[9.5px]" : "text-[14px] font-medium"} ${weekend ? "text-[var(--dim)]" : "text-[var(--ink)]"}`}>{lb}</span>
+                {subLabels && <span className="font-mono text-[9.5px] text-[var(--dim)] mt-0.5">{subLabels[i]}</span>}
+                {!many && (
+                  <span className={`font-mono text-[12px] mt-1.5 ${diff >= 0 ? "text-[var(--teal)]" : "text-[var(--coral)]"}`}>
+                    {diff >= 0 ? "+" : ""}{diff}
+                  </span>
+                )}
               </div>
             </div>
           );
@@ -132,9 +140,12 @@ export function WeekBars({ labels, plan, fact, height = 240 }: {
       </div>
       {hover !== null && (
         <div className="tooltip-card" style={{ left: `${((hover + 0.5) / labels.length) * 100}%`, top: 6 }}>
-          <div className="text-[#eef6f3] mb-1">{["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"][hover]}</div>
+          <div className="text-[#eef6f3] mb-1">{fullLabels?.[hover] ?? WD_FULL[hover]}</div>
           <div className="text-[#a9c3cf]">план&nbsp; <span className="text-[#eef6f3]">{plan[hover]}</span></div>
           <div className="text-[#ffce6b]">факт <span className="text-[#eef6f3]">{fact[hover]}</span></div>
+          <div className={fact[hover] >= plan[hover] ? "text-[#3ad6b6]" : "text-[#ff7a63]"}>
+            {fact[hover] - plan[hover] >= 0 ? "+" : ""}{fact[hover] - plan[hover]} к плану
+          </div>
         </div>
       )}
     </div>

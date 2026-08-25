@@ -1,7 +1,7 @@
 import React from "react";
 import {
   DashboardData, monthLabel, prevYearMonthLabel, nextMonthLabel,
-  fmt, fmt1, fmtMoney, fmtM, fmtDelta, MONTHS_SHORT, WEEKDAYS, WEEKDAYS_FULL, sum,
+  fmt, fmt1, fmtMoney, fmtM, fmtDelta, MONTHS_SHORT, monthWorkdays, sum,
 } from "./data";
 import { Analysis } from "./analytics";
 import { DeltaPill, LineChart, Ring, SegmentBars, WeekBars } from "./charts";
@@ -51,10 +51,10 @@ export function PrintSheet({ d, a }: { d: DashboardData; a: Analysis }) {
   const nmLabel = nextMonthLabel(d);
   const prevNmLabel = `${nmLabel.split(" ")[0]} ${d.period.year - 1}`;
 
-  // пик среди рабочих дней
-  const workFact = d.month.weekFact.slice(0, 5);
-  let bestWorkI = 0;
-  workFact.forEach((v, i) => { if (v > workFact[bestWorkI]) bestWorkI = i; });
+  // дневной ряд по всем рабочим дням месяца
+  const days = monthWorkdays(d);
+  const planTotal = sum(days.map((x) => x.plan));
+  const factTotal = sum(days.map((x) => x.fact));
 
   return (
     <div className="print-sheet">
@@ -139,16 +139,23 @@ export function PrintSheet({ d, a }: { d: DashboardData; a: Analysis }) {
         <SegmentBars segments={d.month.segments} />
       </PSlide>
 
-      {/* 4 · рабочие дни недели */}
-      <PSlide num="03" title="Распределение запросов по рабочим дням недели · план / факт" d={d} page={4}>
+      {/* 4 · рабочие дни месяца */}
+      <PSlide num="03" title="Распределение запросов по рабочим дням месяца · план / факт" d={d} page={4}>
         <div className="flex items-center gap-4" style={{ marginBottom: "2mm" }}>
           <span className="font-mono" style={{ fontSize: "10.5px", color: "var(--muted)" }}>■ план / день</span>
           <span className="font-mono" style={{ fontSize: "10.5px", color: "var(--amber)" }}>■ факт / день</span>
           <span className="font-mono" style={{ fontSize: "10.5px", color: "var(--dim)", marginLeft: "auto" }}>
-            пик — {WEEKDAYS_FULL[bestWorkI].toLowerCase()} ({workFact[bestWorkI]}/день)
+            все {days.length} рабочих дней · {monthLabel(d).toLowerCase()} · факт {fmt(factTotal)} / план {fmt(planTotal)}
           </span>
         </div>
-        <WeekBars labels={WEEKDAYS.slice(0, 5)} plan={d.month.weekPlan.slice(0, 5)} fact={d.month.weekFact.slice(0, 5)} height={350} />
+        <WeekBars
+          labels={days.map((x) => x.label)}
+          subLabels={days.map((x) => x.sub)}
+          fullLabels={days.map((x) => x.full)}
+          plan={days.map((x) => x.plan)}
+          fact={days.map((x) => x.fact)}
+          height={330}
+        />
       </PSlide>
 
       {/* 5 · цена лида */}
@@ -203,6 +210,8 @@ export function PrintSheet({ d, a }: { d: DashboardData; a: Analysis }) {
               labels={MONTHS_SHORT} a={d.spend.cur} b={d.spend.prev} splitIndex={d.period.monthIndex}
               aLabel={`${d.period.year}`} bLabel={`${d.period.year - 1}`}
               fmtVal={(v) => `${fmt1(v)} млн ₽`} fmtTick={(v) => v >= 10 ? v.toFixed(0) : v.toFixed(1).replace(".", ",")}
+              fmtPoint={(v) => fmt1(v)}
+              showValues
             />
           </div>
           <div className="flex flex-col gap-2.5 flex-1">

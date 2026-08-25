@@ -1,7 +1,7 @@
 import React from "react";
 import {
   DashboardData, monthLabel, prevYearMonthLabel, nextMonthLabel,
-  fmt, fmt1, fmtMoney, fmtM, fmtDelta, MONTHS_SHORT, WEEKDAYS, sum,
+  fmt, fmt1, fmtMoney, fmtM, fmtDelta, MONTHS_SHORT, monthWorkdays, sum,
 } from "./data";
 import { Analysis } from "./analytics";
 import { useMounted } from "./hooks";
@@ -64,7 +64,7 @@ export function SlideCover({ d, a }: { d: DashboardData; a: Analysis }) {
         </h1>
         <p className="mt-6 max-w-[620px] text-[17px] leading-relaxed text-[var(--muted)]">
           Запросы по сегментам оборудования, динамика к прошлому году, цена лида,
-          расходы Яндекс.Директ и планы — на одной сцене. Данные редактируются,
+          расходы Яндекс.Директ и планы. Данные редактируются,
           выводы пересчитываются автоматически.
         </p>
       </div>
@@ -154,7 +154,7 @@ export function SlidePlanFact({ d, a }: { d: DashboardData; a: Analysis }) {
               {a.totalDelta >= 0 ? "+" : "−"}{fmt(Math.abs(a.totalDelta))}
             </div>
             <p className="text-[15px] leading-snug text-[var(--muted)]">
-              запросов сверх результата {prevYearMonthLabel(d).toLowerCase()} — годовой прирост потока при том же составе каналов.
+              запросов сверх результата {prevYearMonthLabel(d).toLowerCase()} — годовой прирост потока.
             </p>
           </div>
         </div>
@@ -240,29 +240,41 @@ function TopShare({ d }: { d: DashboardData }) {
   );
 }
 
-/* ---------- 03 · дни недели ---------- */
+/* ---------- 03 · рабочие дни месяца ---------- */
 export function SlideWeekdays({ d, a }: { d: DashboardData; a: Analysis }) {
+  const days = monthWorkdays(d);
+  const planTotal = sum(days.map((x) => x.plan));
+  const factTotal = sum(days.map((x) => x.fact));
+  const totalPct = planTotal ? ((factTotal - planTotal) / planTotal) * 100 : 0;
+  const bestPoint = days.reduce((m, x) => (x.fact > m.fact ? x : m), days[0]);
   return (
-    <SlideShell num="03" kicker="ритм недели" title={<>Распределение запросов по дням недели</>}
-      chip={<Chip>{`Пик — ${a.bestDay.name.toLowerCase()}: ${a.bestDay.value} зап./день`}</Chip>}>
+    <SlideShell num="03" kicker="ритм месяца" title={<>Распределение запросов по рабочим дням месяца</>}
+      chip={<Chip>{`Пик — ${bestPoint.full.toLowerCase()}: ${bestPoint.fact} запросов`}</Chip>}>
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] gap-5 h-full min-h-0">
         <div className="panel p-5 flex flex-col min-h-0">
-          <div className="flex items-center justify-between mb-4 shrink-0">
+          <div className="flex items-center justify-between mb-3 shrink-0">
             <Legend items={[
               { color: "#7ba2b4", label: "план / день" },
               { color: "var(--amber)", label: "факт / день" },
             ]} />
-            <span className="font-mono text-[12.5px] text-[var(--dim)]">рабочие дни · среднее за отчётный месяц</span>
+            <span className="font-mono text-[12.5px] text-[var(--dim)]">все {days.length} рабочих дней · {monthLabel(d).toLowerCase()}</span>
           </div>
           <div className="flex-1 min-h-0">
-            <WeekBars labels={WEEKDAYS.slice(0, 5)} plan={d.month.weekPlan.slice(0, 5)} fact={d.month.weekFact.slice(0, 5)} height={280} />
+            <WeekBars
+              labels={days.map((x) => x.label)}
+              subLabels={days.map((x) => x.sub)}
+              fullLabels={days.map((x) => x.full)}
+              plan={days.map((x) => x.plan)}
+              fact={days.map((x) => x.fact)}
+              height={280}
+            />
           </div>
         </div>
         <div className="flex flex-col gap-4 min-h-0">
           <div className="panel panel-hover p-5">
-            <div className="kicker mb-2">пиковый день</div>
-            <div className="font-display font-bold text-[28px]">{a.bestDay.name}</div>
-            <div className="font-mono text-[14.5px] text-[var(--amber)] mt-1.5">{a.bestDay.value} запросов / день</div>
+            <div className="kicker mb-2">пиковый день месяца</div>
+            <div className="font-display font-bold text-[26px] leading-tight">{bestPoint.full}</div>
+            <div className="font-mono text-[14.5px] text-[var(--amber)] mt-1.5">{bestPoint.fact} запросов · план {bestPoint.plan}</div>
           </div>
           <div className="panel panel-hover p-5">
             <div className="kicker mb-2">слабое место</div>
@@ -273,12 +285,13 @@ export function SlideWeekdays({ d, a }: { d: DashboardData; a: Analysis }) {
             </p>
           </div>
           <div className="panel panel-hover p-5 flex-1">
-            <div className="kicker mb-2">выходные</div>
-            <div className="font-display font-bold text-[28px] text-[var(--steel)]">
-              {a.weekendShare.toFixed(1).replace(".", ",")}%
+            <div className="kicker mb-2">итог по будням</div>
+            <div className="font-display font-bold text-[28px] leading-none">
+              {fmt(factTotal)} <span className="text-[16px] font-semibold text-[var(--muted)]">/ {fmt(planTotal)}</span>
             </div>
-            <p className="text-[13.5px] text-[var(--muted)] mt-2 leading-snug">
-              доля запросов Сб–Вс: B2B-специфика — бюджеты выходного дня можно перераспределить на будни.
+            <div className="mt-2"><DeltaPill value={totalPct} /></div>
+            <p className="text-[13.5px] text-[var(--muted)] mt-2.5 leading-snug">
+              факт против суммарного плана за {days.length} рабочих дней месяца.
             </p>
           </div>
         </div>
@@ -296,7 +309,7 @@ export function SlideLeadPrice({ d, a }: { d: DashboardData; a: Analysis }) {
     <SlideShell num="04" kicker="эффективность" title={<>Средняя цена лида · г/г</>}
       chip={<Chip>{a.leadDelta <= 0
         ? `Лид дешевле на ${Math.abs(a.leadDelta).toFixed(1).replace(".", ",")}% к прошлому году`
-        : `Лид дороже на ${a.leadDelta.toFixed(1).replace(".", ",")}% — нужен аудит ставок`}</Chip>}>
+        : `Лид дороже на ${a.leadDelta.toFixed(1).replace(".", ",")}% — продолжаем оптимизацию кампаний`}</Chip>}>
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-5 h-full min-h-0">
         <div className="panel p-7 flex flex-col justify-center gap-10">
           {[
@@ -337,7 +350,7 @@ export function SlideLeadPrice({ d, a }: { d: DashboardData; a: Analysis }) {
             <p className="text-[15px] text-[var(--muted)] mt-5 leading-relaxed">
               {a.leadDelta <= 0
                 ? <>За каждый лид платим на <span className="font-mono font-semibold text-[var(--teal)]">{fmtMoney(Math.abs(m.leadPricePrevYear - m.leadPrice))}</span> меньше, чем годом ранее — при том же качестве обращений.</>
-                : <>Лид подорожал на <span className="font-mono font-semibold text-[var(--coral)]">{fmtMoney(Math.abs(m.leadPrice - m.leadPricePrevYear))}</span> к прошлому году — требуется оптимизация кампаний.</>}
+                : <>Лид подорожал на <span className="font-mono font-semibold text-[var(--coral)]">{fmtMoney(Math.abs(m.leadPrice - m.leadPricePrevYear))}</span> к прошлому году — продолжаем оптимизацию кампаний.</>}
             </p>
           </div>
         </div>
@@ -367,6 +380,8 @@ export function SlideSpend({ d, a }: { d: DashboardData; a: Analysis }) {
                 labels={MONTHS_SHORT} a={d.spend.cur} b={d.spend.prev} splitIndex={d.period.monthIndex}
                 aLabel={`${d.period.year}`} bLabel={`${d.period.year - 1}`}
                 fmtVal={(v) => `${fmt1(v)} млн ₽`} fmtTick={(v) => v >= 10 ? v.toFixed(0) : v.toFixed(1).replace(".", ",")}
+                fmtPoint={(v) => fmt1(v)}
+                showValues
               />
             </div>
           </div>
