@@ -104,3 +104,11 @@ export const IconRuble = (p: P) => (
     <path d="M9 20V4.5h4.5a4 4 0 0 1 0 8H7.5" /><path d="M7.5 16h6" />
   </svg>
 );
+
+export const IconEdit = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m14.2 5.3 4.5 4.5L8.3 20.2l-5 1 1-5Z" />
+    <path d="m12.3 7.2 4.5 4.5" />
+    <path d="M19 20.5h1.5" opacity=".6" />
+  </svg>
+);

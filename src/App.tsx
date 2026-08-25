@@ -18,7 +18,13 @@ export default function App() {
   const [idx, setIdx] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [editorFocus, setEditorFocus] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+
+  const openEditor = useCallback((focus: string | null = null) => {
+    setEditorFocus(focus);
+    setEditorOpen(true);
+  }, []);
 
   const a = useMemo(() => analyze(data), [data]);
 
@@ -53,7 +59,7 @@ export default function App() {
         case "Home": e.preventDefault(); goTo(0); break;
         case "End": e.preventDefault(); goTo(N - 1); break;
         case "e": case "E": case "у": case "У":
-          setEditorOpen((v) => !v); setHelpOpen(false); break;
+          setEditorFocus(null); setEditorOpen((v) => !v); setHelpOpen(false); break;
         case "h": case "H": case "р": case "Р": case "?":
           setHelpOpen((v) => !v); setEditorOpen(false); break;
         case "f": case "F": case "а": case "А":
@@ -72,13 +78,13 @@ export default function App() {
     <SlideCover d={data} a={a} />,
     <SlidePlanFact d={data} a={a} />,
     <SlideSegments d={data} a={a} />,
-    <SlideWeekdays d={data} a={a} />,
+    <SlideWeekdays d={data} a={a} onEditDays={() => openEditor("ed-days")} />,
     <SlideLeadPrice d={data} a={a} />,
     <SlideSpend d={data} a={a} />,
     <SlideYearRequests d={data} a={a} />,
     <SlideNextMonth d={data} a={a} />,
     <SlideInsights d={data} a={a} />,
-  ], [data, a]);
+  ], [data, a, openEditor]);
 
   return (
     <>
@@ -113,7 +119,7 @@ export default function App() {
             <span className="font-mono text-[12px] text-[var(--muted)] mr-1 hidden md:inline">
               <span className="text-[var(--amber2)]">{String(idx + 1).padStart(2, "0")}</span> / {String(N).padStart(2, "0")}
             </span>
-            <button className="btn" onClick={() => setEditorOpen(true)} title="Ввод данных (E)">
+            <button className="btn" onClick={() => openEditor(null)} title="Ввод данных (E)">
               <IconData size={15} /> <span className="hidden lg:inline">Данные</span>
             </button>
             <button className="btn btn-amber" onClick={() => window.print()} title="Экспорт в PDF (Ctrl+P)">
@@ -175,7 +181,7 @@ export default function App() {
           </button>
         </footer>
 
-        <EditorDrawer open={editorOpen} onClose={() => setEditorOpen(false)} data={data} setData={setData} />
+        <EditorDrawer open={editorOpen} onClose={() => setEditorOpen(false)} data={data} setData={setData} focus={editorFocus} />
 
         {/* ---------- справка по клавишам ---------- */}
         {helpOpen && (

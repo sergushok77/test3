@@ -16,6 +16,7 @@ export interface DashboardData {
     segments: Segment[];
     weekPlan: number[]; // Пн..Вс, среднее за день
     weekFact: number[];
+    days?: { plan: number; fact: number }[]; // по каждому рабочему дню месяца (если нет — авто из средних)
     leadPrice: number; // ₽ за лид
     leadPricePrevYear: number;
   };
@@ -132,13 +133,23 @@ export function deltaPct(cur: number, base: number): number {
 export const fmtDelta = (v: number) => `${v > 0 ? "+" : ""}${nf1.format(v).replace(",0", "")}%`;
 
 /* ---------- дневной ряд по всем рабочим дням отчётного месяца ---------- */
-export function monthWorkdays(d: DashboardData): { label: string; sub: string; full: string; plan: number; fact: number }[] {
-  const pts = workdaysOf(d.period.monthIndex, d.period.year);
+/* авто-значения по каждому рабочему дню — из средних по дням недели (детерминированно) */
+export function generateMonthDays(d: DashboardData): { plan: number; fact: number }[] {
   const planSeries = dailySeries(d.period.monthIndex, d.period.year, d.month.weekPlan, 11);
   const factSeries = dailySeries(d.period.monthIndex, d.period.year, d.month.weekFact, 29);
+  return planSeries.map((plan, i) => ({ plan, fact: factSeries[i] }));
+}
+
+export function monthWorkdays(d: DashboardData): { label: string; sub: string; full: string; plan: number; fact: number }[] {
+  const pts = workdaysOf(d.period.monthIndex, d.period.year);
+  const saved = d.month.days;
+  const useSaved = !!saved && saved.length === pts.length;
+  const gen = useSaved ? null : generateMonthDays(d);
   return pts.map((p, i) => {
     const [wd, sub] = p.label.split(" ");
-    return { label: wd, sub, full: p.full, plan: planSeries[i], fact: factSeries[i] };
+    const plan = useSaved ? saved[i].plan : gen![i].plan;
+    const fact = useSaved ? saved[i].fact : gen![i].fact;
+    return { label: wd, sub, full: p.full, plan, fact };
   });
 }
 

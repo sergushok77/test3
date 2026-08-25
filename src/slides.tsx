@@ -6,6 +6,7 @@ import {
 import { Analysis } from "./analytics";
 import { useMounted } from "./hooks";
 import { DeltaPill, Legend, LineChart, Ring, SegmentBars, Ticker, WeekBars } from "./charts";
+import { IconEdit } from "./icons";
 
 /* ---------- каркас слайда ---------- */
 export function SlideShell({ num, kicker, title, chip, children }: {
@@ -241,7 +242,7 @@ function TopShare({ d }: { d: DashboardData }) {
 }
 
 /* ---------- 03 · рабочие дни месяца ---------- */
-export function SlideWeekdays({ d, a }: { d: DashboardData; a: Analysis }) {
+export function SlideWeekdays({ d, a, onEditDays }: { d: DashboardData; a: Analysis; onEditDays?: () => void }) {
   const days = monthWorkdays(d);
   const planTotal = sum(days.map((x) => x.plan));
   const factTotal = sum(days.map((x) => x.fact));
@@ -257,7 +258,14 @@ export function SlideWeekdays({ d, a }: { d: DashboardData; a: Analysis }) {
               { color: "#7ba2b4", label: "план / день" },
               { color: "var(--amber)", label: "факт / день" },
             ]} />
-            <span className="font-mono text-[12.5px] text-[var(--dim)]">все {days.length} рабочих дней · {monthLabel(d).toLowerCase()}</span>
+            <div className="flex items-center gap-3.5">
+              <span className="font-mono text-[12.5px] text-[var(--dim)] hidden xl:inline">все {days.length} раб. дней · {monthLabel(d).toLowerCase()}</span>
+              {onEditDays && (
+                <button className="btn !py-1.5 !px-3 !text-[11.5px]" onClick={onEditDays} title="Ввести план и факт по каждому рабочему дню">
+                  <IconEdit size={13} /> ввести по дням
+                </button>
+              )}
+            </div>
           </div>
           <div className="flex-1 min-h-0">
             <WeekBars
