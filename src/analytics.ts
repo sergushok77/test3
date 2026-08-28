@@ -1,5 +1,5 @@
 import {
-  DashboardData, deltaPct, sum, MONTHS, WEEKDAYS_FULL,
+  DashboardData, deltaPct, sum, MONTHS, MONTHS_DATIVE, WEEKDAYS_FULL,
 } from "./data";
 
 export interface Insight {
@@ -14,6 +14,7 @@ export interface Analysis {
   bestDay: { name: string; value: number };
   weakWorkday: { name: string; value: number; plan: number };
   weekendShare: number; // % запросов выходного дня
+  avgWorkday: number; // средний поток рабочего дня, шт
   topSegment: { code: string; delta: number; fact: number };
   worstSegment: { code: string; delta: number; fact: number };
   leadDelta: number; // % изменения цены лида (отрицательное = дешевле)
@@ -46,6 +47,7 @@ export function analyze(d: DashboardData): Analysis {
   const weekendSum = m.weekFact[5] + m.weekFact[6];
   const weekSum = sum(m.weekFact) || 1;
   const weekendShare = (weekendSum / weekSum) * 100;
+  const avgWorkday = sum(m.weekFact.slice(0, 5)) / 5;
 
   const segs = m.segments.map((s) => ({ ...s, delta: deltaPct(s.fact, s.prevYear) }));
   const sorted = [...segs].sort((a, b) => b.delta - a.delta);
@@ -83,8 +85,8 @@ export function analyze(d: DashboardData): Analysis {
   );
   insights.push(
     monthYoY >= 0
-      ? { tone: "good", text: `К ${MONTHS[d.period.monthIndex].toLowerCase()} прошлого года поток запросов вырос на ${monthYoY.toFixed(1)}% (+${totalDelta.toLocaleString("ru-RU")} шт).` }
-      : { tone: "bad", text: `Поток запросов ниже прошлого года на ${Math.abs(monthYoY).toFixed(1)}% (${totalDelta.toLocaleString("ru-RU")} шт).` }
+      ? { tone: "good", text: `К ${MONTHS_DATIVE[d.period.monthIndex]} прошлого года поток запросов вырос на ${monthYoY.toFixed(1)}% (+${totalDelta.toLocaleString("ru-RU")} шт).` }
+      : { tone: "bad", text: `К ${MONTHS_DATIVE[d.period.monthIndex]} прошлого года поток запросов снизился на ${Math.abs(monthYoY).toFixed(1)}% (${totalDelta.toLocaleString("ru-RU")} шт).` }
   );
   insights.push({
     tone: topSegment.delta > 0 ? "good" : "bad",
@@ -98,7 +100,7 @@ export function analyze(d: DashboardData): Analysis {
   }
   insights.push({
     tone: "neutral",
-    text: `Пик активности — ${WEEKDAYS_FULL[bestI].toLowerCase()}; на выходные приходится лишь ${weekendShare.toFixed(1)}% запросов.`,
+    text: `Пик активности — ${WEEKDAYS_FULL[bestI].toLowerCase()}: ${m.weekFact[bestI]} зап./день. Средний поток рабочего дня — ${Math.round(avgWorkday)} шт, слабее всех ${WEEKDAYS_FULL[weakI].toLowerCase()} (${m.weekFact[weakI]} шт/день) — туда стоит усилить ретаргетинг.`,
   });
   insights.push(
     leadDelta <= 0
@@ -119,7 +121,7 @@ export function analyze(d: DashboardData): Analysis {
     fulfillment, monthYoY, totalDelta,
     bestDay: { name: WEEKDAYS_FULL[bestI], value: m.weekFact[bestI] },
     weakWorkday: { name: WEEKDAYS_FULL[weakI], value: m.weekFact[weakI], plan: m.weekPlan[weakI] },
-    weekendShare, topSegment, worstSegment,
+    weekendShare, avgWorkday, topSegment, worstSegment,
     leadDelta, leadEconomy,
     spendYTD, spendYTDPrev, spendDelta, avgMonthlySpend,
     reqYTD, reqYTDPrev, reqDelta, effectiveCpl,

@@ -1,7 +1,8 @@
 import React from "react";
 import {
   DashboardData, monthLabel, prevYearMonthLabel, nextMonthLabel,
-  fmt, fmt1, fmtMoney, fmtM, fmtDelta, MONTHS_SHORT, monthWorkdays, sum,
+  fmt, fmt1, fmtMoney, fmtM, fmtDelta, deltaPct, MONTHS, MONTHS_SHORT, MONTHS_GENITIVE,
+  WEEKDAYS, WEEKDAYS_FULL, monthWorkdays, sum,
 } from "./data";
 import { Analysis } from "./analytics";
 import { useMounted } from "./hooks";
@@ -83,9 +84,9 @@ export function SlideCover({ d, a }: { d: DashboardData; a: Analysis }) {
         </div>
         <div className="w-px bg-[var(--line2)] mx-2 hidden sm:block" />
         <div className="pl-10 hidden sm:block">
-          <div className="kicker mb-3">директ за {mi + 1} мес</div>
-          <Ticker value={a.spendYTD} format={(v) => fmtM(v)} decimals={2} className="font-display font-bold text-[38px] leading-none text-[var(--teal)]" />
-          <div className="mt-2"><DeltaPill value={a.spendDelta} goodWhenDown /></div>
+          <div className="kicker mb-3">директ за {MONTHS[mi].toLowerCase()}</div>
+          <Ticker value={d.spend.cur[mi]} format={(v) => fmtM(v)} decimals={2} className="font-display font-bold text-[38px] leading-none text-[var(--teal)]" />
+          <div className="mt-2"><DeltaPill value={deltaPct(d.spend.cur[mi], d.spend.prev[mi])} goodWhenDown /></div>
         </div>
       </div>
 
@@ -118,9 +119,11 @@ export function SlidePlanFact({ d, a }: { d: DashboardData; a: Analysis }) {
               <div className="font-display font-semibold text-[22px] mt-1.5 text-[var(--amber)]">{fmt(m.fact)}</div>
             </div>
             <div className="panel-inset py-3.5 px-2">
-              <div className="font-mono text-[11.5px] text-[var(--dim)] uppercase tracking-wider">недобор</div>
-              <div className={`font-display font-semibold text-[22px] mt-1.5 ${m.plan - m.fact > 0 ? "text-[var(--coral)]" : "text-[var(--teal)]"}`}>
-                {m.plan - m.fact > 0 ? `−${fmt(m.plan - m.fact)}` : "0"}
+              <div className={`font-mono text-[11.5px] uppercase tracking-wider ${m.fact - m.plan >= 0 ? "text-[var(--teal)]" : "text-[var(--dim)]"}`}>
+                {m.fact - m.plan >= 0 ? "перевыполнение" : "недобор"}
+              </div>
+              <div className={`font-display font-semibold text-[22px] mt-1.5 ${m.fact - m.plan >= 0 ? "text-[var(--teal)]" : "text-[var(--coral)]"}`}>
+                {m.fact - m.plan >= 0 ? `+${fmt(m.fact - m.plan)}` : `−${fmt(m.plan - m.fact)}`}
               </div>
             </div>
           </div>
@@ -155,7 +158,7 @@ export function SlidePlanFact({ d, a }: { d: DashboardData; a: Analysis }) {
               {a.totalDelta >= 0 ? "+" : "−"}{fmt(Math.abs(a.totalDelta))}
             </div>
             <p className="text-[15px] leading-snug text-[var(--muted)]">
-              запросов сверх результата {prevYearMonthLabel(d).toLowerCase()} — годовой прирост потока.
+              запросов сверх результата {MONTHS_GENITIVE[d.period.monthIndex]} {d.period.year - 1} — месячный прирост.
             </p>
           </div>
         </div>
@@ -190,7 +193,7 @@ export function SlideSegments({ d, a }: { d: DashboardData; a: Analysis }) {
               <DeltaPill value={a.topSegment.delta} />
             </div>
             <p className="text-[13.5px] text-[var(--muted)] mt-2.5 leading-snug">
-              {fmt(a.topSegment.fact)} запросов — ставка на сегмент оправдана, масштабируем кампании.
+              {fmt(a.topSegment.fact)} запросов — ставка на сегмент оправдана.
             </p>
           </div>
           <div className="panel panel-hover p-5">
@@ -404,9 +407,9 @@ export function SlideSpend({ d, a }: { d: DashboardData; a: Analysis }) {
             <div className="font-mono text-[12.5px] text-[var(--dim)] mt-2.5">за тот же период {d.period.year - 1}: {fmtM(a.spendYTDPrev)}</div>
           </div>
           <div className="panel panel-hover p-5">
-            <div className="kicker mb-2">средний бюджет / мес</div>
+            <div className="kicker mb-2">средний бюджет / мес · {d.period.year}</div>
             <div className="font-display font-bold text-[30px] leading-none">{fmtM(a.avgMonthlySpend)}</div>
-            <div className="font-mono text-[12.5px] text-[var(--dim)] mt-2.5">пик прошлого года: {a.bestSpendMonth.name.toLowerCase()} · {fmt1(a.bestSpendMonth.value)} млн</div>
+            <div className="font-mono text-[12.5px] text-[var(--dim)] mt-2.5">пик {d.period.year - 1} года: {a.bestSpendMonth.name.toLowerCase()} · {fmt1(a.bestSpendMonth.value)} млн</div>
           </div>
           <div className="panel panel-hover p-5 flex-1">
             <div className="kicker mb-2">стоимость запроса</div>
@@ -482,12 +485,40 @@ export function SlideYearRequests({ d, a }: { d: DashboardData; a: Analysis }) {
 }
 
 /* ---------- 07 · план следующего месяца ---------- */
+function buildLevers(d: DashboardData, a: Analysis) {
+  const nm = d.nextMonth;
+  const increment = Math.max(0, nm.plan - nm.prevYearFact);
+  const segs = d.month.segments.map((s) => ({ ...s, delta: deltaPct(s.fact, s.prevYear) }));
+  const top = [...segs].filter((s) => s.delta > 0).sort((x, y) => y.delta - x.delta).slice(0, 2);
+  const segPot = top.reduce((acc, s) => acc + Math.round((s.prevYear * s.delta) / 100), 0);
+  const leadPot = a.leadDelta < 0 ? Math.round((nm.prevYearFact * Math.abs(a.leadDelta)) / 100) : 0;
+  const weakShort = WEEKDAYS[WEEKDAYS_FULL.indexOf(a.weakWorkday.name)] ?? "";
+  const weakDays = monthWorkdays(d).filter((w) => w.label === weakShort).length;
+  const weakPot = Math.max(0, Math.round((a.avgWorkday - a.weakWorkday.value) * weakDays));
+
+  const pots: { name: string; val: number }[] = [];
+  if (segPot > 0) pots.push({ name: `моментум лидер-сегментов ${top.map((s) => `«${s.code}»`).join(" + ")}`, val: segPot });
+  if (leadPot > 0) pots.push({ name: `лид дешевле (${fmtDelta(a.leadDelta)}) — больше лидов при том же бюджете`, val: leadPot });
+  if (weakPot > 0) pots.push({ name: `подтягивание «${a.weakWorkday.name.toLowerCase()}» до среднего дня`, val: weakPot });
+
+  const potSum = pots.reduce((s, p) => s + p.val, 0);
+  const k = potSum > 0 ? Math.min(1, increment / potSum) : 0;
+  const levers = pots.map((p) => ({ ...p, val: Math.round(p.val * k) }));
+  const diff = increment - levers.reduce((s, p) => s + p.val, 0);
+  if (diff > 0) levers.push({ name: "резерв: новые кампании, сезонность, креативы", val: diff });
+  else if (diff < 0 && levers.length) levers[levers.length - 1].val = Math.max(0, levers[levers.length - 1].val + diff);
+  return { increment, levers };
+}
+
 export function SlideNextMonth({ d, a }: { d: DashboardData; a: Analysis }) {
   const mounted = useMounted();
   const nm = d.nextMonth;
   const nmLabel = nextMonthLabel(d);
+  const nmMi = (d.period.monthIndex + 1) % 12;
   const prevLabel = `${nmLabel.split(" ")[0]} ${d.period.year - 1}`;
+  const prevGen = `${MONTHS_GENITIVE[nmMi]} ${d.period.year - 1}`;
   const base = Math.max(nm.plan, nm.prevYearFact, a.nextForecast);
+  const { increment, levers } = buildLevers(d, a);
   const rows = [
     { label: `Факт · ${prevLabel}`, v: nm.prevYearFact, color: "linear-gradient(90deg,#43637a,#7ba2b4)", text: "var(--steel)" },
     { label: `План · ${nmLabel}`, v: nm.plan, color: "linear-gradient(90deg,#e08e12,#ffb640)", text: "var(--amber)" },
@@ -495,7 +526,7 @@ export function SlideNextMonth({ d, a }: { d: DashboardData; a: Analysis }) {
   ];
   return (
     <SlideShell num="07" kicker="взгляд вперёд" title={<>Планы по запросам · {nmLabel}</>}
-      chip={<Chip>{`План ${fmt(nm.plan)} шт — это ${fmtDelta(a.nextDelta)} к факту ${prevLabel.toLowerCase()}`}</Chip>}>
+      chip={<Chip>{`План ${fmt(nm.plan)} шт — это ${fmtDelta(a.nextDelta)} к факту ${prevGen}`}</Chip>}>
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-5 h-full min-h-0">
         <div className="panel p-6 flex flex-col justify-center gap-7">
           {rows.map((r, i) => (
@@ -524,9 +555,25 @@ export function SlideNextMonth({ d, a }: { d: DashboardData; a: Analysis }) {
               <span className="font-display font-bold text-[36px] leading-none">{fmtDelta(a.nextDelta)}</span>
               <DeltaPill value={a.nextDelta} />
             </div>
-            <p className="text-[13.5px] text-[var(--muted)] mt-3 leading-snug">
-              к факту {prevLabel.toLowerCase()} — рост обеспечивается запуском кампаний по «{a.topSegment.code}» и «{a.worstSegment.code}».
-            </p>
+            {increment > 0 ? (
+              <div className="mt-3.5">
+                <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--dim)] mb-2.5">
+                  +{fmt(increment)} шт к {prevGen} — за счёт чего
+                </div>
+                <div className="flex flex-col gap-2">
+                  {levers.map((l) => (
+                    <div key={l.name} className="flex items-baseline justify-between gap-3">
+                      <span className="text-[12px] leading-snug text-[var(--muted)]">{l.name}</span>
+                      <span className="font-mono text-[12px] font-semibold text-[var(--teal)] whitespace-nowrap">+{fmt(l.val)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-[13px] text-[var(--muted)] mt-3 leading-snug">
+                план не выше уровня прошлого года — достигается текущими каналами.
+              </p>
+            )}
           </div>
           <div className="panel panel-hover p-6 flex-1 flex flex-col justify-center">
             <div className="kicker mb-3">прогноз факта</div>

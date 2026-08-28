@@ -1,7 +1,7 @@
 import React from "react";
 import {
   DashboardData, monthLabel, prevYearMonthLabel, nextMonthLabel,
-  fmt, fmt1, fmtMoney, fmtM, fmtDelta, MONTHS_SHORT, monthWorkdays, sum,
+  fmt, fmt1, fmtMoney, fmtM, fmtDelta, deltaPct, MONTHS, MONTHS_SHORT, MONTHS_GENITIVE, monthWorkdays, sum,
 } from "./data";
 import { Analysis } from "./analytics";
 import { DeltaPill, LineChart, Ring, SegmentBars, WeekBars } from "./charts";
@@ -80,8 +80,8 @@ export function PrintSheet({ d, a }: { d: DashboardData; a: Analysis }) {
               <div className="font-display" style={{ fontSize: "36px", fontWeight: 700 }}>{a.fulfillment.toFixed(1).replace(".", ",")}%</div>
             </div>
             <div>
-              <div className="font-mono" style={{ fontSize: "10px", letterSpacing: "0.2em", color: "var(--dim)", textTransform: "uppercase" }}>директ за {upto} мес</div>
-              <div className="font-display" style={{ fontSize: "36px", fontWeight: 700, color: "var(--teal)" }}>{fmtM(a.spendYTD)}</div>
+              <div className="font-mono" style={{ fontSize: "10px", letterSpacing: "0.2em", color: "var(--dim)", textTransform: "uppercase" }}>директ за {MONTHS[d.period.monthIndex].toLowerCase()}</div>
+              <div className="font-display" style={{ fontSize: "36px", fontWeight: 700, color: "var(--teal)" }}>{fmtM(d.spend.cur[d.period.monthIndex])}</div>
             </div>
             <div>
               <div className="font-mono" style={{ fontSize: "10px", letterSpacing: "0.2em", color: "var(--dim)", textTransform: "uppercase" }}>запросы г/г</div>
@@ -121,7 +121,7 @@ export function PrintSheet({ d, a }: { d: DashboardData; a: Analysis }) {
               <span className="font-display" style={{ fontWeight: 700, fontSize: "20px", color: a.totalDelta >= 0 ? "var(--teal)" : "var(--coral)" }}>
                 {a.totalDelta >= 0 ? "+" : "−"}{fmt(Math.abs(a.totalDelta))} шт
               </span>
-              <span style={{ fontSize: "12px", color: "var(--muted)" }}>к результату {prevYearMonthLabel(d).toLowerCase()} ({fmtDelta(a.monthYoY)} г/г)</span>
+              <span style={{ fontSize: "12px", color: "var(--muted)" }}>к результату {MONTHS_GENITIVE[d.period.monthIndex]} {d.period.year - 1} ({fmtDelta(a.monthYoY)} г/г)</span>
             </div>
           </div>
         </div>
@@ -217,7 +217,7 @@ export function PrintSheet({ d, a }: { d: DashboardData; a: Analysis }) {
           <div className="flex flex-col gap-2.5 flex-1">
             <Stat label={`Итого ${upto} мес ${d.period.year}`} value={fmtM(a.spendYTD)} sub={<DeltaPill value={a.spendDelta} goodWhenDown />} color="var(--amber)" />
             <Stat label={`За тот же период ${d.period.year - 1}`} value={fmtM(a.spendYTDPrev)} color="var(--steel)" />
-            <Stat label="Средний бюджет / мес" value={fmtM(a.avgMonthlySpend)} />
+            <Stat label={`Средний бюджет / мес · ${d.period.year}`} value={fmtM(a.avgMonthlySpend)} sub={`пик ${d.period.year - 1}: ${a.bestSpendMonth.name.toLowerCase()} · ${fmt1(a.bestSpendMonth.value)} млн`} />
           </div>
         </div>
       </PSlide>
